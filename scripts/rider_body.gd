@@ -41,6 +41,10 @@ var look_basis := Basis()        # the body's motion WITHOUT the body pose (firs
 var look_spin := Vector3.ZERO
 var _bike_spin := Vector3.ZERO   # low-passed bike angular velocity (what the body damps against)
 var _primed := false
+var trail_motion := false
+var hip_lead := 0.0
+var turn_lead := 0.0
+var air_turn_share := 0.0
 var loose := 1.0                  # Movesets style: > 1 trails further behind the bike, < 1 sits tighter
 ## Body movement beta (setting): the arms and legs get about twice the room, and the height spring
 ## is stiff so the hips follow Bike's level-head target (which moves them against the bumps) closely
@@ -124,6 +128,16 @@ func step(dt: float, frame: Transform3D, rest_local: Vector3, point_vel: Vector3
 	if _leg_blend > 0.0:
 		# Damp against sustained slope motion, filtering out impacts.
 		vr.y = lerpf(vr.y, (vel - _trail_velocity).dot(fb.y), _leg_blend)
+	if trail_motion and not airborne:
+		# The hips lead by up to 4 cm, then settle as the bike catches up.
+		var across := clampf(hip_lead + fb.x.y, -1.0, 1.0)
+		e.x += 0.04 * across * absf(hip_lead)
+		w.x *= 1.0 + 0.55 * absf(across * hip_lead)
+		# Let the bike move vertically under the rider over small chatter.
+		# Keep normal support for big hits.
+		var soften := 1.0 - smoothstep(0.04, 0.14, absf(e.y))
+		w.y *= 1.0 - 0.12 * soften
+		vr.y *= 1.0 - 0.10 * soften
 	var a := Vector3(w.x * w.x * e.x - 2.0 * ZETA * w.x * vr.x,
 		w.y * w.y * e.y - 2.0 * lerpf(ZETA, LEG_DAMPING, _leg_blend) * w.y * vr.y,
 		w.z * w.z * e.z - 2.0 * ZETA * w.z * vr.z)
@@ -133,7 +147,7 @@ func step(dt: float, frame: Transform3D, rest_local: Vector3, point_vel: Vector3
 
 	# ---- orientation: lean part of the way with the bike, face the direction of travel
 	_bike_spin = _bike_spin.lerp(bike_spin, 1.0 - exp(-dt / 0.25))
-	var share := LEAN_SHARE_AIR if airborne else LEAN_SHARE_GROUND
+	var share := lerpf(LEAN_SHARE_AIR, LEAN_SHARE_GROUND, air_turn_share) if airborne else LEAN_SHARE_GROUND
 	var bike_tilt := acos(clampf(fb.y.y, -1.0, 1.0))
 	# big rotations (flips, crashes in progress) have to be followed; a whip laid over on its side
 	# (nose still near level) in the air doesn't: the body stays up over the bike (reference clips).
@@ -167,12 +181,26 @@ func step(dt: float, frame: Transform3D, rest_local: Vector3, point_vel: Vector3
 		look_spin = bike_spin
 	if pose_rel != Vector3.ZERO or roll_w > 0.0:
 		target = fb * pose_relative(fb.transposed() * target, pose_rel, roll_w)
+	# Apply after the camera target. Leave pitch and yaw on their usual springs.
+	var roll_axis := -fb.z
+	var drive := turn_lead * air_turn_share if airborne else turn_lead
+	if drive != 0.0:
+		var margin := 1.0 - smoothstep(0.75, 1.15, bike_tilt)
+		# Lead across the bike on direction changes, then fade back to the held lean.
+		var opposite := smoothstep(0.0, 0.6, fb.x.y * drive)
+		var extra_angle := deg_to_rad(13.0) * margin + deg_to_rad(17.0) * opposite
+		target = target.rotated(roll_axis, extra_angle * drive)
 	var dq := (target * basis.inverse()).get_rotation_quaternion()
 	var err := dq.get_axis() * dq.get_angle() if dq.get_angle() > 0.00001 else Vector3.ZERO
 	if dq.get_angle() > PI:
 		err = -dq.get_axis() * (TAU - dq.get_angle())
 	var wr := ROT_FREQ * TAU / loose
-	spin += (err * wr * wr - (spin - _bike_spin) * 2.0 * ROT_ZETA * wr) * dt
+	var accel := err * wr * wr - (spin - _bike_spin) * 2.0 * ROT_ZETA * wr
+	if drive != 0.0:
+		var faster := wr * (1.0 + 1.6 * absf(drive))
+		var roll_accel := err.dot(roll_axis) * faster * faster - (spin - _bike_spin).dot(roll_axis) * 2.0 * ROT_ZETA * faster
+		accel += roll_axis * (roll_accel - accel.dot(roll_axis))
+	spin += accel * dt
 	if spin.length_squared() > 0.0001:
 		basis = Basis(spin.normalized(), spin.length() * dt) * basis
 	basis = basis.orthonormalized()

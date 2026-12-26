@@ -202,6 +202,7 @@ func _make_preview() -> void:
 		if preview.mesh_instance.mesh.surface_get_material(i) == RiderSkin.mat("shirt"):
 			preview.mesh_instance.set_surface_override_material(i, hide_mat)
 	fabric_mat = (RiderSkin.mat("shirt") as ShaderMaterial).duplicate()
+	fabric_mat.set_shader_parameter("hem_motion", Vector3.ZERO)
 	cloth_node = MeshInstance3D.new()
 	viewport.add_child(cloth_node)
 	seam_lines = MeshInstance3D.new()
@@ -338,6 +339,8 @@ func _build() -> void:
 		return
 	pattern = Pattern.new(top, cfg, fit)
 	fabric_mat.set_shader_parameter("fabric", 1 if top == 1 else 0)
+	fabric_mat.set_shader_parameter("top_long", top == 1)
+	fabric_mat.set_shader_parameter("panel_live", false)
 	fabric_mat.set_shader_parameter("has_sewn_skin", skin_img != null)
 	if skin_img:
 		var img := skin_img.duplicate() as Image

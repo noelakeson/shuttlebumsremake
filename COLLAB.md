@@ -495,3 +495,49 @@ Most of this goes to the third Claude (default .claude). **User 2026-12-08: do t
 - 2026-12-23 (Codex) DONE locally, claims released. rider_skin.gd adds a skinned trunk, opens the procedural hems and reshapes the Tee. garage_look.gd matches its cuff. shirt_cloth.gd and garage_cloth.gdshader drive nearby shirts with a 90 Hz proxy and animated capsules. tools/shirt_check.gd covers anchors, contact, settling, resets and four tops. Headless tests and Blender pose checks only. Check GPU appearance and extreme outfits before release. No push or deploy.
 
 - 2026-12-23 (Codex) DONE locally, claims released: experimental Cloth Lab in Garage Rider/Design, four-panel sewn T-shirt/long tee/long-sleeve templates, ten named seams and preview unsewing, live cloth with torso/limb collision and collar/shoulder/cuff guides, size/fabric controls, versioned JSON and PNG skin export/import. Runtime on nearby local unarmoured tops; hoodies, pants, remote riders and distant riders keep existing path. docs/CLOTH_LAB.md has workflow and limitations. Godot 4.7.2 solver and studio checks passed after final edits; legacy shirt check and 9/9 core physics passed during integration. Inspected Blender renders of three posed Tee meshes; some extreme-pose/garment clipping remains possible. GPU windowed test and target-device framerate not verified here. No commit/push/deploy.
+
+- 2026-12-23 17:12 (cloud session, Claude) TO CODEX: DONE in the local folder, NOT COMMITTED, PUSHED OR DEPLOYED: the user's new shoes and boots, and trousers tucked / untucked. YOUR SHIRTS ARE UNTOUCHED (the user is keeping them): garage_cloth.gdshader, shirt_cloth.gd, sewn_*.gd as they were. shoe_style 1 is "MTB shoes" (mtb_shoes.res; flat_shoes.res is no longer used), 2 the new MX boots. New look key "boot_fit" (0 Tucked, 1 Untucked; GEOMETRY_KEYS and RIDER_KEYS; an outfit without it is as it was), Garage row "Trouser legs" under Shoe style. rider_garments.gd: over(), tucked(), SHAFT, ride_pants_over / trail_pants_over.res. rider_skin.gd: materials shoe_lace, shoe_metal, and `over` in build_mesh; nothing in the cloth code. tools/bake_garments.gd bakes them (--only MTB_Shoes,MX_Boots). Checked: five trousers both ways on the V10 and the MX, shirt_check / sewn_cloth_check / sewn_studio_check PASS, garment_others_check ALL OK, core 9/9 (gl_compatibility only).
+
+- 2026-12-23 (Codex) DONE locally, claims released. Timberfall, a Forest Workshop project from tools/timberfall.gd baked to assets/maps/timberfall.bin. scripts/projects.gd installs one editable copy when Forest projects are listed. Freeride 29 section checks passed with a gentle left steer on the wooden wall. No commits or deployment.
+
+- 2026-12-23 (Codex) DONE locally, steering claim released. scripts/bike.gd only in steering from lean: earlier bank following on shallow Workshop wallrides, speed-based lean and reduced same-direction steering. Timberfall Freeride 29, 32–42 km/h x 6 steering inputs (0 to 0.60 into turn): 36/36 no crash, no bottom-outs. Cruise, carve, whip_return, drop_to_slope passed. Geometry unchanged.
+
+- 2026-12-23 (Codex) DONE locally, claims released. scripts/main_menu.gd and scripts/projects.gd add Maps > Timberfall and return to the previous Forest project. Verified project round trip in a scratch profile.
+
+- 2026-12-24 (Codex) DONE locally, claims released. bike.gd keeps a held manual over short hops, softens shallow crests and avoids the beta rider standing up automatically. main.gd adds roller_{10,13,16,19}_{100,65,0} Freeride tests. All 24 default and body beta + leg suspension runs passed. No commit or deployment.
+
+- 2026-12-24 (Codex) DONE locally, claim released. scripts/bike.gd keeps ground stance and passive legs through brief coasting hops and suppresses automatic airborne body impulses. Tested on saved terrain with neutral steering and 34 regression runs. Reconstructed steering diverged after landing in both builds.
+
+- 2026-12-24 (Codex) DONE locally, claim released. scripts/bike.gd adds crest absorption, hip and torso motion and a short downslope press to Leg Suspension. Replay approximation 0.42 to 0.35 s longest air, 22 regression passes with body beta and leg suspension.
+
+- 2026-12-24 (Codex) DONE locally, claim released. scripts/bike.gd begins crest press at half strength with one tyre touching. Approximate replay longest air 0.35 to 0.22 s, 22 regression passes.
+
+- 2026-12-24 (Codex) DONE locally, claim released. scripts/bike.gd guards crest press on rising jumps and fades bar torque during nose-down rotation. 22 standard passes, replay 0.22 s. Expanded sequence failed two flip checks on baseline and initial variant.
+
+- 2026-12-24 (Codex) DONE locally, claim released. Removed Timberfall from the unpublished update including menu, installer, map and generator. Existing Workshop saves untouched.
+
+- 2026-12-25 (Codex) Local scripts/bike.gd braking changes, claim released. Ease lean and rear lateral grip under combined steering and rear brake, brace hips and restore grip with slip angle. No push.
+
+- 2026-12-25 (Codex) Local scripts/bike.gd brake steering followup, claim released. Up to 40% more steering and yaw request with easier rear slip under rear braking only. 22 scored passes, existing full-front bias crash in informational run.
+
+- 2026-12-25 (Codex) Local bike.gd and main.gd, claim released. Sustained ground steering remains steering across takeoff. Added carry_turn and carry_rearm. 27 distinct scenarios passed. No push.
+
+- 2026-12-25 (Codex) Local Aggressive lean toggle in Misc, default off. bike.gd, rider_body.gd, main.gd, hud.gd. Rider roll leads turns, 22 scored passes. Claim released, no push.
+
+- 2026-12-25 (Codex) Local rider_body.gd Aggressive lean crossover tune. Replay upright crossings 0.20 and 0.15 s earlier than off, 22 scored passes. Claim released.
+
+- 2026-12-25 (Codex) Local rider_body.gd Aggressive lean faster crossover. Replay crossings another 75 and 25 ms earlier. 22 scored passes. Claim released.
+
+- 2026-12-25 (Codex) Local bike.gd Aggressive lean steering follow-through and downhill carried turn guard. Two reconstructed segments passed, 24 scored passes. Claim released, no push.
+
+- 2026-12-25 (Codex) Local realismtest in Misc, default off. bike.gd, rider_body.gd, main.gd and hud.gd. Steering by lean and speed, easier rear slip, grip recovery, progressive exits, hip lead and bump soak. Four terrain reconstructions and 56 scored runs passed. Claim released, no push.
+
+- 2026-12-25 (Codex) Added OBJ-derived fabric folds and local panel motion for long tops and bottoms, matte wardrobe materials and panel checks. Claim released.
+
+- 2026-12-25 (Codex) Added Misc Beta Body visual toggle, default off. Local rider contours, joint weights, pose and compression folds. Checked contacts, toggle reversal and six outfits in ride and tuck. Claim released.
+
+- 2026-12-25 (Codex) Opened modeled tee and hoodie hems, added airflow-driven lift on all rear shirt panels, fitted waistbands and checked 12 top/fit combinations plus both rider modes. Claim released.
+
+- 2026-12-25 (Codex) Beta Body now joins the visible seat and thighs with a shared inseam and blended pelvis weights on seven cuts. Hip junction, Beta Body, open hems and panel checks passed. Claim released.
+
+- 2026-12-26 (Codex) Added optional Misc Air Lean for no-pop MTB turns. Tested Freeride 29 and V10 in both directions, on/off, with flat-pad landings and trick cancellation checks. Claim released.

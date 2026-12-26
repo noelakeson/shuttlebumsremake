@@ -32,7 +32,7 @@ var settings := {
 	"invert_lean": false, "show_controls": true, "show_telemetry": false, "show_inputs": true,
 	"qe_whips": true, "air_controls": true, "legacy_turning": false, "susp_preset": 1, "left_stick_lean": false, "steer_turndowns": false, "analog_whips": false, "build_whips": false, "invert_rear_stick": true, "music_app": false, "np_card": true, "xp_popups": true, "share_stats": true, "ghost": true, "online": true, "show_riders": true,
 	"web_quality": 0, "vibration": true, "auto_update": true, "dust_roost": true, "dust": true,
-	"pocket_pause": false, "misc_unlocked": false, "leg_suspension": false, "test_dummy": false, "bunny": false, "bunny_found": false, "gravity": 1.0, "gravity_real": false, "school_menu": false, "school_offered": false,
+	"pocket_pause": false, "misc_unlocked": false, "leg_suspension": false, "aggressive_lean": false, "realismtest": false, "beta_body": false, "air_lean": false, "test_dummy": false, "bunny": false, "bunny_found": false, "gravity": 1.0, "gravity_real": false, "school_menu": false, "school_offered": false,
 	"ride_tweaks": 0, "preload_tricks": false, "classic_air": false, "real_spins": true, "lean_pump": false, "body_beta": false, "body_throw": false, "air_assist": 1.0, "landing_assist": 1.0,
 	"weight_shift": false, "grip_assist": true, "combo_scoring": false, "side_weight": false, "flick_hop": false,
 	"button_whips": false, "trick_1": 1, "trick_2": 3, "trick_3": 4, "trick_4": 6,
@@ -119,6 +119,10 @@ var _longest_air := 0.0
 var _telemetry_delay := 0.0
 
 
+func _apply_beta_body() -> void:
+	RiderSkin.set_beta_body(bool(settings.get("beta_body", false)))
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	for k: String in TWEAK_KEYS:
@@ -130,6 +134,8 @@ func _ready() -> void:
 		"start_house": true, "walk_look": 1.0, "walk_invert": false})
 	var first_launch := not FileAccess.file_exists("user://settings.cfg")
 	_load()
+	_apply_beta_body()
+	settings_changed.connect(_apply_beta_body)
 	var cl := OS.get_cmdline_user_args()
 	if first_launch and not (cl.has("--autotest") or cl.has("--tour") or cl.has("--bench") or cl.has("--tutorial-check") or cl.has("--pit-check") or cl.has("--career-check") or cl.has("--career-shots") or cl.has("--career-poses")):
 		_ask_input.call_deferred()
@@ -1712,6 +1718,14 @@ func _build_settings() -> void:
 		AccountSync.poke())
 	_setting_row(p, "Bike", "Swap bikes on the spot, wherever you are: mid-run, in the air, in the story. It ends a race run.", _swap_option, _swap_option)
 	_build_gravity(p)
+	_toggle(p, "Air Lean", "air_lean",
+		"Carry your lean over small bumps while turning without a pop. Ease out on longer jumps.")
+	_toggle(p, "Beta Body", "beta_body",
+		"More natural rider proportions, joint bends and fabric folds. Changes the rider’s appearance without changing bike handling.")
+	_toggle(p, "realismtest", "realismtest",
+		"MTB handling test: steer with lean and speed, ease out of slides, and let the hips and knees move more freely.")
+	_toggle(p, "Aggressive lean", "aggressive_lean",
+		"Move the rider across faster and lean farther into MTB turns.")
 	_toggle(p, "Leg suspension", "leg_suspension",
 		"Bend the knees to absorb trail chatter and keep the rider steadier over small bumps.")
 	_toggle(p, "Start in house", "start_house", "Where the game opens: walking around the house, or the main menu.")

@@ -1167,6 +1167,9 @@ func _apply_settings() -> void:
 	bike.classic_air = bool(s.get("classic_air", false)) and not _auto
 	bike.real_spins = bool(s.get("real_spins", true)) and not _auto
 	bike.lean_pump = bool(s.get("lean_pump", false)) and not _auto
+	bike.air_lean = bool(s.get("air_lean", false)) and not _auto
+	bike.realismtest = bool(s.get("realismtest", false)) and not _auto
+	bike.aggressive_lean = bool(s.get("aggressive_lean", false)) and not _auto
 	bike.leg_suspension = bool(s.get("leg_suspension", false)) and not _auto
 	bike.body_beta = bool(s.get("body_beta", false)) and not _auto or _auto and OS.get_environment("LOAM_DRIVE") == "1"
 	bike.body_throw = bool(s.get("body_throw", false)) and not _auto and not bike.classic_air
@@ -2036,6 +2039,14 @@ func _scenarios() -> Array:
 		# 360s, thrown up into real air: held all the way, let go half way (180), let go late, and a 720
 		# realistic spins: a 360 from the takeoff goes round; pushing the other way slows it but never
 		# turns it round; one asked for late in the air doesn't start
+		# Same full stick on both runs. Only a fresh push after centering should spin.
+		{"name": "carry_turn", "set": {"real_spins": true}, "dur": 5.5, "crash": false, "spun": 0, "f": func(t: float) -> Dictionary:
+			_throw_up(t, 6.0)
+			return {"throttle": pedal.call(t, 2.7), "steer": -1.0 if t > 2.75 and t < 3.8 else 0.0}},
+		{"name": "carry_rearm", "set": {"real_spins": true}, "dur": 6.5, "crash": false, "spun": 220, "f": func(t: float) -> Dictionary:
+			_throw_up(t, 7.6)
+			var steer := -1.0 if (t > 2.75 and t < 3.04) or t > 3.14 else 0.0
+			return {"throttle": pedal.call(t, 2.7), "steer": steer}},
 		{"name": "real_spin_takeoff", "set": {"real_spins": true}, "dur": 7.0, "crash": false, "spun": 220, "one_way": true, "f": func(t: float) -> Dictionary:
 			_throw_up(t, 7.6)
 			return {"throttle": pedal.call(t, 3.0), "steer": -1.0 if t > 3.05 and t < 9.0 else 0.0}},

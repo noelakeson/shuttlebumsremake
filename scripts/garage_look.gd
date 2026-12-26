@@ -597,7 +597,9 @@ static func apply_rider_to(look: Dictionary, mat: Callable, with_art: bool, othe
 			var kind := int(look["shoe_style"])
 			sm.normal_enabled = kind == 1          # MTB shoes are woven (their model brings the UVs for it)
 			sm.albedo_texture = preload("res://assets/garments/warp.png") if kind == 1 else null
-			sm.roughness = 0.45 if kind == RiderSkin.Garments.BOOTS and key == "shoe" else 0.8      # (moulded plastic)
+			var shell := kind == RiderSkin.Garments.BOOTS and key == "shoe"
+			sm.roughness = 0.45 if shell else 0.98
+			sm.metallic_specular = 0.5 if shell else 0.02
 	var band := mat.call("gband") as ShaderMaterial
 	if band:
 		band.set_shader_parameter("albedo_color", col(look, "goggle"))
